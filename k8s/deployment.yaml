@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: registraduria
+  namespace: devops-lab
+  labels:
+    app: registraduria
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: registraduria
+  template:
+    metadata:
+      labels:
+        app: registraduria
+      annotations:
+        # Permite que Prometheus descubra y haga scraping de los pods
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/actuator/prometheus"
+        prometheus.io/port: "8080"
+    spec:
+      containers:
+        - name: registraduria
+          image: registraduria-app:1.0.0
+          # Usa la imagen local construida con 'docker build' (Docker Desktop / kind)
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          # Sondas de salud basadas en Actuator
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 15
