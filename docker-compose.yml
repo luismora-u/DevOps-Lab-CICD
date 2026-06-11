@@ -1,0 +1,93 @@
+# ============================================================================
+# Laboratorio DevOps - Stack completo
+#
+#   App (Spring Boot)  ->  Prometheus  ->  Grafana   (monitoreo)
+#   SonarQube                                        (seguridad / calidad)
+#   Jenkins                                          (CD)
+#
+# Uso por partes (recomendado para no saturar la maquina):
+#   docker compose up -d app prometheus grafana     # monitoreo
+#   docker compose up -d sonarqube                  # seguridad
+#   docker compose up -d jenkins                    # CD
+# ============================================================================
+services:
+
+  # ---------------- Aplicacion (objeto de monitoreo) ----------------
+  app:
+    build: ./app
+    container_name: registraduria-app
+    ports:
+      - "8080:8080"
+    networks:
+      - devops-net
+
+  # ---------------- Prometheus (recoleccion de metricas) ----------------
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    container_name: prometheus
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    networks:
+      - devops-net
+    depends_on:
+      - app
+
+  # ---------------- Grafana (visualizacion) ----------------
+  grafana:
+    image: grafana/grafana:11.1.0
+    container_name: grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    networks:
+      - devops-net
+    depends_on:
+      - prometheus
+
+  # ---------------- SonarQube (analisis estatico de codigo) ----------------
+  sonarqube:
+    image: sonarqube:lts-community
+    container_name: sonarqube
+    environment:
+      - SONAR_ES_BOOTSTRAP_CHECKS_DISABLE=true
+    volumes:
+      - sonarqube-data:/opt/sonarqube/data
+      - sonarqube-extensions:/opt/sonarqube/extensions
+      - sonarqube-logs:/opt/sonarqube/logs
+    ports:
+      - "9000:9000"
+    networks:
+      - devops-net
+
+  # ---------------- Jenkins (CD) ----------------
+  jenkins:
+    image: jenkins/jenkins:lts-jdk17
+    container_name: jenkins
+    user: root
+    volumes:
+      - jenkins-data:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - "8081:8080"
+      - "50000:50000"
+    networks:
+      - devops-net
+
+networks:
+  devops-net:
+    driver: bridge
+
+volumes:
+  grafana-data:
+  sonarqube-data:
+  sonarqube-extensions:
+  sonarqube-logs:
+  jenkins-data:
