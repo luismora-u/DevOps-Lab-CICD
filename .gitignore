@@ -1,0 +1,25 @@
+# Maven / build
+**/target/
+*.jar
+!**/.mvn/wrapper/maven-wrapper.jar
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Logs y datos locales
+*.log
+logs/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Secretos locales (NO subir tokens)
+.env
+*.token
+secrets/

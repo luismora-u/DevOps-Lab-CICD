@@ -1,0 +1,6 @@
+Laboratorio Tecnico DevOps - Pipeline CI/CD con Seguridad y Monitoreo
+Fundamentos DevOps - Unidad 3 (Ecosistema DevOps: CI/CD y monitoreo)
+Maestria en Ingenieria de Software - Universidad de La Sabana
+
+Actividad 1 (individual):
+- Luis Mora - luismorlo@unisabana.edu.co
